@@ -4,8 +4,6 @@
 
 **The open-source enterprise AI agent platform your teams build together.**
 
-**让团队一起建设、持续演进的开源企业智能体平台。**
-
 Employees build agents that work with company models and tools. Teams share proven workflows as
 skills and templates. Administrators govern what agents can access and do, with approval policies,
 audit records and conversation replay.
