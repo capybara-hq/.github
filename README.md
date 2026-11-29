@@ -1,6 +1,8 @@
 # capybara-hq/.github
 
-Org-wide community health files, reusable GitHub Actions workflows, shared agent skills and small Node scripts for capybara-hq repositories.
+Community guidelines and shared GitHub Actions workflows for [Capybara](https://github.com/capybara-hq).
+Start with the [contributing guide](CONTRIBUTING.md) or [report a security issue](SECURITY.md).
+This repository also houses the organization profile and shared maintainer skills.
 Consumers call the workflows at the moving tag `@v2`; releases are immutable `v2.x.y` tags (`v1`
 stays where it was for old callers; its gate needs `pull_request_target`, which GitHub restricts).
 See [profile/README.md](profile/README.md) for the organization profile.
