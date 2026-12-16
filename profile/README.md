@@ -1,27 +1,22 @@
-<img src="capybara.svg" width="112" alt="Capybara">
+<img src="https://raw.githubusercontent.com/capybara-hq/.github/main/profile/capybara.svg" width="98" alt="Capybara">
 
 # Capybara
 
-**The open-source enterprise AI agent platform your teams build together.**
+**An open-source, self-hosted AI agent platform for teams.**
 
-Employees build agents that work with company models and tools. Teams share proven workflows as
-skills and templates. Administrators govern what agents can access and do, with approval policies,
-audit records and conversation replay.
+Run agents on your infrastructure and use coding agents on your computer from one workspace.
+Your team can share skills, connect internal tools and review sensitive actions.
 
-Run Capybara on your own infrastructure for one company, or serve multiple organizations from one
-deployment. The API, worker and gateway can scale across replicas. Forward-deployed engineering
-(FDE) teams can connect customer systems, pilot a workflow on site, and package what works for the
-next rollout.
+[Quickstart](https://github.com/capybara-hq/core#quickstart) ·
+[Website](https://www.capybarahq.com/) ·
+[Deployment guide](https://github.com/capybara-hq/core/blob/main/docs/deploy/README.md) ·
+[Discussions](https://github.com/capybara-hq/core/discussions)
 
-[Website](https://capybarahq.com) · [Get started](https://github.com/capybara-hq/core#readme) ·
-[Deploy](https://github.com/capybara-hq/core/blob/main/docs/deploy/README.md) ·
-[Discuss](https://github.com/capybara-hq/core/discussions)
+## Start with a task
 
-## Why Capybara?
-
-Capybaras are known for their calm presence around other animals. We chose the name to capture what
-we want from a platform at work: steady under change, and able to bring different people, tools and
-systems together.
+- **Continue a coding session from your phone.** Connect [Claude Code or Codex](https://github.com/capybara-hq/plugins/tree/main/plugins/local-agents) on your computer and respond to permission requests from the web or mobile app.
+- **Bring an agent into a team project.** Assign work on a [project board](https://github.com/capybara-hq/plugins/tree/main/plugins/collab), attach deliverables and ask a teammate to review a decision.
+- **Reuse a process that works.** Package a recurring task such as a travel expense review as a [skill](https://github.com/capybara-hq/core/blob/main/docs/guide/skills.md) and submit it for your organization to use.
 
 ## Repositories
 
@@ -32,6 +27,11 @@ systems together.
 | [clients](https://github.com/capybara-hq/clients) | Desktop and mobile clients for your own Capybara deployment |
 | [website](https://github.com/capybara-hq/website) | The bilingual project website |
 | [.github](https://github.com/capybara-hq/.github) | Community guides and shared workflows |
+
+## Why Capybara?
+
+Capybaras are known for being comfortable around other animals. We chose the name for a
+workspace where people and agents with different tools can work together.
 
 ## Contribute
 
