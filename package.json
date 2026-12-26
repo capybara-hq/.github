@@ -8,8 +8,13 @@
   },
   "packageManager": "pnpm@10.34.3",
   "scripts": {
+    "prepare": "node .githooks/install.mjs",
     "test": "node --test \"src/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "wt:new": "node scripts/worktree.mjs new",
+    "wt:rm": "node scripts/worktree.mjs rm",
+    "wt:ls": "node scripts/worktree.mjs ls",
+    "wt:prune": "node scripts/worktree.mjs prune"
   },
   "devDependencies": {
     "@types/node": "^26.6.5",
