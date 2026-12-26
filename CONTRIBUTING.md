@@ -83,8 +83,8 @@ Each repository has an `AGENTS.md` describing its layout and rules, for example
 
 ## Supported agents
 
-Tier 1 agents are Claude Code, Codex, Cursor and GitHub Copilot; others are best effort. Smoke test
-results (date, version) are recorded here.
+Tier 1 agents are Claude Code, Codex, Antigravity, Cursor, Gemini CLI and GitHub Copilot; others
+are best effort. Smoke test results (date, version) are recorded here.
 
 | Agent | Version | Date | Result |
 |---|---|---|---|

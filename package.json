@@ -9,6 +9,8 @@
   "packageManager": "pnpm@10.34.3",
   "scripts": {
     "prepare": "node .githooks/install.mjs",
+    "doctor:env": "node scripts/doctor.mjs",
+    "verify": "node scripts/verify.mjs",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "wt:new": "node scripts/worktree.mjs new",
