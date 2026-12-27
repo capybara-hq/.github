@@ -17,7 +17,10 @@ test("listOpenPRs follows Link next across 3 pages", async () => {
   const p2 = `${API}/repos/o/r/pulls?state=open&per_page=100&page=2`;
   const p3 = `${API}/repos/o/r/pulls?state=open&per_page=100&page=3`;
   const { fetch, calls } = fakeFetch({
-    [`GET ${p1}`]: { body: [pr(1), pr(2)], headers: { link: `<${p2}>; rel="next", <${p3}>; rel="last"` } },
+    [`GET ${p1}`]: {
+      body: [pr(1), pr(2)],
+      headers: { link: `<${p2}>; rel="next", <${p3}>; rel="last"` },
+    },
     [`GET ${p2}`]: { body: [pr(3)], headers: { link: `<${p3}>; rel="next"` } },
     [`GET ${p3}`]: { body: [pr(4)] },
   });
@@ -70,7 +73,10 @@ test("upsertComment edits the marked comment instead of adding one", async () =>
     calls.map((c) => c.key),
     [`GET ${list}`, `PATCH ${API}/repos/o/r/issues/comments/2`],
   );
-  assert.equal(calls[1]?.body && (calls[1].body as { body: string }).body, "<!-- capybara-gate:issue-linked -->\nnew text");
+  assert.equal(
+    calls[1]?.body && (calls[1].body as { body: string }).body,
+    "<!-- capybara-gate:issue-linked -->\nnew text",
+  );
 });
 
 test("upsertComment creates when absent and deletes on null", async () => {
@@ -99,9 +105,16 @@ test("getIssue returns null on 404 and throws naming method, path and status oth
     [`GET ${API}/repos/o/r/issues/1`]: { status: 404 },
     [`GET ${API}/repos/o/r/issues/2`]: { status: 500 },
     [`GET ${API}/repos/o/r/issues/3`]: {
-      body: { number: 3, state: "open", labels: [{ name: "accepted" }], assignees: [{ login: "a" }] },
+      body: {
+        number: 3,
+        state: "open",
+        labels: [{ name: "accepted" }],
+        assignees: [{ login: "a" }],
+      },
     },
-    [`GET ${API}/repos/o/r/issues/4`]: { body: { number: 4, state: "open", labels: [], assignees: [], pull_request: {} } },
+    [`GET ${API}/repos/o/r/issues/4`]: {
+      body: { number: 4, state: "open", labels: [], assignees: [], pull_request: {} },
+    },
   });
   const gh = createClient({ token: "t", fetch });
   assert.equal(await gh.getIssue("o/r", 1), null);
@@ -117,7 +130,10 @@ test("getIssue returns null on 404 and throws naming method, path and status oth
 
 test("assign returns the resulting assignee logins", async () => {
   const { fetch } = fakeFetch({
-    [`POST ${API}/repos/o/r/issues/5/assignees`]: { status: 201, body: { assignees: [{ login: "a" }] } },
+    [`POST ${API}/repos/o/r/issues/5/assignees`]: {
+      status: 201,
+      body: { assignees: [{ login: "a" }] },
+    },
   });
   assert.deepEqual(await createClient({ token: "t", fetch }).assign("o/r", 5, "a"), ["a"]);
 });

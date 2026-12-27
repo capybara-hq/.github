@@ -11,6 +11,9 @@
     "prepare": "node .githooks/install.mjs",
     "doctor:env": "node scripts/doctor.mjs",
     "verify": "node scripts/verify.mjs",
+    "lint": "biome check --error-on-warnings .",
+    "format": "biome check --write .",
+    "check:code-size": "node scripts/check-code-size.mjs",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "wt:new": "node scripts/worktree.mjs new",
@@ -19,6 +22,7 @@
     "wt:prune": "node scripts/worktree.mjs prune"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
     "@types/node": "^26.6.5",
     "typescript": "^7.0.2"
   }

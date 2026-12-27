@@ -33,11 +33,14 @@ export async function applyDrift(
   const steps: string[] = [];
   try {
     for (const d of drift.filter((x) => x.kind === "label")) {
-      await api.upsertLabel(repo, want.labels.find((l) => l.name === d.name)!);
+      const label = want.labels.find((l) => l.name === d.name);
+      if (!label) throw new Error(`Missing desired label: ${d.name}`);
+      await api.upsertLabel(repo, label);
       steps.push(`label ${d.name}`);
     }
     for (const d of drift.filter((x) => rulesetsAllowed && x.kind === "ruleset")) {
-      const rs = want.rulesets.find((r) => r.name === d.name)!;
+      const rs = want.rulesets.find((r) => r.name === d.name);
+      if (!rs) throw new Error(`Missing desired ruleset: ${d.name}`);
       const id = have.rulesets.find((r) => r.name === d.name)?.id;
       if (id !== undefined) await api.updateRuleset(repo, id, rs);
       else await api.createRuleset(repo, rs);

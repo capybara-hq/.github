@@ -34,7 +34,13 @@ export interface GitHub {
 
 /** A PR commit's author as the CLA check sees it: the GitHub account when there is one. */
 export type Committer = { name: string; id: number | null };
-export type IssueComment = { id: number; body: string; login: string; userId: number; createdAt: string };
+export type IssueComment = {
+  id: number;
+  body: string;
+  login: string;
+  userId: number;
+  createdAt: string;
+};
 
 /** CLA calls. Separate from `GitHub` so the gate's test fakes stay small. */
 export interface ClaApi {
@@ -42,10 +48,18 @@ export interface ClaApi {
   listCommitters(repo: string, n: number): Promise<Committer[]>;
   listComments(repo: string, n: number): Promise<IssueComment[]>;
   /** The comment carrying the marker, or null. */
-  findMarkedComment(repo: string, n: number, marker: string): Promise<{ id: number; body: string } | null>;
+  findMarkedComment(
+    repo: string,
+    n: number,
+    marker: string,
+  ): Promise<{ id: number; body: string } | null>;
   editComment(repo: string, id: number, body: string): Promise<void>;
   /** File text and blob SHA on a branch; null when the branch or the file does not exist. */
-  getBranchFile(repo: string, branch: string, path: string): Promise<{ text: string; sha: string } | null>;
+  getBranchFile(
+    repo: string,
+    branch: string,
+    path: string,
+  ): Promise<{ text: string; sha: string } | null>;
   /**
    * Writes the file on the branch (creating the branch as an orphan when it is missing). `sha` is
    * the blob the change is based on, null for a new file. Returns false when the file changed
@@ -163,6 +177,11 @@ export function createClient(opts: {
     return new Error(`${method} ${path} failed with status ${res.status}`);
   }
 
+  function requireBody<T>(value: T | null, label: string): T {
+    if (value === null) throw new Error(`Expected response body from ${label}`);
+    return value;
+  }
+
   /** Returns the parsed body; statuses listed in `allow` return null instead of throwing. */
   async function call<T>(
     method: string,
@@ -196,7 +215,11 @@ export function createClient(opts: {
     }
   }
 
-  async function findMarked(repo: string, n: number, marker: string): Promise<{ id: number; body: string } | null> {
+  async function findMarked(
+    repo: string,
+    n: number,
+    marker: string,
+  ): Promise<{ id: number; body: string } | null> {
     const tag = markerOf(marker);
     for await (const c of paged<{ id: number; body?: string | null }>(
       `/repos/${repo}/issues/${n}/comments?per_page=100`,
@@ -211,11 +234,14 @@ export function createClient(opts: {
   }
 
   const decode = (f: { content?: string; encoding?: string }) =>
-    f.encoding === "base64" ? Buffer.from(f.content ?? "", "base64").toString("utf8") : (f.content ?? "");
+    f.encoding === "base64"
+      ? Buffer.from(f.content ?? "", "base64").toString("utf8")
+      : (f.content ?? "");
 
   const settings: SettingsApi = {
     async getRulesets(repo) {
-      const list = (await call<{ id: number }[]>("GET", `/repos/${repo}/rulesets?per_page=100`)) ?? [];
+      const list =
+        (await call<{ id: number }[]>("GET", `/repos/${repo}/rulesets?per_page=100`)) ?? [];
       const full: Ruleset[] = [];
       for (const r of list) {
         const one = await call<Ruleset>("GET", `/repos/${repo}/rulesets/${r.id}`);
@@ -260,8 +286,9 @@ export function createClient(opts: {
     },
 
     async getTeamId(org, slug) {
-      const team = await call<{ id: number }>("GET", `/orgs/${org}/teams/${slug}`);
-      return team!.id;
+      const path = `/orgs/${org}/teams/${slug}`;
+      const team = requireBody(await call<{ id: number }>("GET", path), `GET ${path}`);
+      return team.id;
     },
 
     async getFile(repo, path) {
@@ -291,7 +318,10 @@ export function createClient(opts: {
     },
 
     async getPrivateReporting(repo) {
-      const r = await call<{ enabled: boolean }>("GET", `/repos/${repo}/private-vulnerability-reporting`);
+      const r = await call<{ enabled: boolean }>(
+        "GET",
+        `/repos/${repo}/private-vulnerability-reporting`,
+      );
       return r?.enabled === true;
     },
 
@@ -331,14 +361,20 @@ export function createClient(opts: {
           variables: { owner, name, number: n, cursor },
         });
         if (!res?.data || res.errors?.length) {
-          throw new Error(`GraphQL commits of ${repo}#${n} failed: ${res?.errors?.[0]?.message ?? "no data"}`);
+          throw new Error(
+            `GraphQL commits of ${repo}#${n} failed: ${res?.errors?.[0]?.message ?? "no data"}`,
+          );
         }
         const commits: CommitConnection = res.data.repository.pullRequest.commits;
         for (const { commit } of commits.nodes) {
           // The GitHub account behind the author, else the committer, else the git author name.
           const user = commit.author?.user ?? commit.committer?.user ?? null;
           if (user) out.push({ name: user.login, id: user.databaseId });
-          else out.push({ name: commit.author?.name ?? commit.committer?.name ?? "unknown", id: null });
+          else
+            out.push({
+              name: commit.author?.name ?? commit.committer?.name ?? "unknown",
+              id: null,
+            });
         }
         cursor = commits.pageInfo.hasNextPage ? commits.pageInfo.endCursor : null;
       } while (cursor);
@@ -354,7 +390,13 @@ export function createClient(opts: {
         created_at: string;
       }>(`/repos/${repo}/issues/${n}/comments?per_page=100`)) {
         if (!c.user) continue;
-        out.push({ id: c.id, body: c.body ?? "", login: c.user.login, userId: c.user.id, createdAt: c.created_at });
+        out.push({
+          id: c.id,
+          body: c.body ?? "",
+          login: c.user.login,
+          userId: c.user.id,
+          createdAt: c.created_at,
+        });
       }
       return out;
     },
@@ -377,20 +419,42 @@ export function createClient(opts: {
 
     async putBranchFile(repo, branch, path, file) {
       const content = Buffer.from(file.text, "utf8").toString("base64");
-      const branchRef = await call("GET", `/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`, undefined, [404]);
+      const branchRef = await call(
+        "GET",
+        `/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`,
+        undefined,
+        [404],
+      );
       if (branchRef === null) {
         // An orphan commit holding only this file, so the branch shares no history with main.
-        const blob = await call<{ sha: string }>("POST", `/repos/${repo}/git/blobs`, { content, encoding: "base64" });
-        const tree = await call<{ sha: string }>("POST", `/repos/${repo}/git/trees`, {
-          tree: [{ path, mode: "100644", type: "blob", sha: blob!.sha }],
-        });
-        const commit = await call<{ sha: string }>("POST", `/repos/${repo}/git/commits`, {
-          message: file.message,
-          tree: tree!.sha,
-          parents: [],
-        });
+        const blob = requireBody(
+          await call<{ sha: string }>("POST", `/repos/${repo}/git/blobs`, {
+            content,
+            encoding: "base64",
+          }),
+          `POST /repos/${repo}/git/blobs`,
+        );
+        const tree = requireBody(
+          await call<{ sha: string }>("POST", `/repos/${repo}/git/trees`, {
+            tree: [{ path, mode: "100644", type: "blob", sha: blob.sha }],
+          }),
+          `POST /repos/${repo}/git/trees`,
+        );
+        const commit = requireBody(
+          await call<{ sha: string }>("POST", `/repos/${repo}/git/commits`, {
+            message: file.message,
+            tree: tree.sha,
+            parents: [],
+          }),
+          `POST /repos/${repo}/git/commits`,
+        );
         // 422: another run created the branch meanwhile; the caller re-reads and retries.
-        const ref = await call("POST", `/repos/${repo}/git/refs`, { ref: `refs/heads/${branch}`, sha: commit!.sha }, [422]);
+        const ref = await call(
+          "POST",
+          `/repos/${repo}/git/refs`,
+          { ref: `refs/heads/${branch}`, sha: commit.sha },
+          [422],
+        );
         return ref !== null;
       }
       const res = await call(
@@ -412,7 +476,8 @@ export function createClient(opts: {
     ...settings,
     ...cla,
     async getPR(repo, n) {
-      return toPR((await call<RawPR>("GET", `/repos/${repo}/pulls/${n}`))!);
+      const path = `/repos/${repo}/pulls/${n}`;
+      return toPR(requireBody(await call<RawPR>("GET", path), `GET ${path}`));
     },
 
     async findPR(repo, n) {
@@ -469,7 +534,8 @@ export function createClient(opts: {
     async upsertComment(repo, n, marker, body) {
       const id = await findComment(repo, n, marker);
       if (body === null) {
-        if (id !== null) await call("DELETE", `/repos/${repo}/issues/comments/${id}`, undefined, [404]);
+        if (id !== null)
+          await call("DELETE", `/repos/${repo}/issues/comments/${id}`, undefined, [404]);
         return;
       }
       const text = `${markerOf(marker)}\n${body}`;
@@ -488,7 +554,12 @@ export function createClient(opts: {
     },
 
     async removeLabel(repo, n, label) {
-      await call("DELETE", `/repos/${repo}/issues/${n}/labels/${encodeURIComponent(label)}`, undefined, [404]);
+      await call(
+        "DELETE",
+        `/repos/${repo}/issues/${n}/labels/${encodeURIComponent(label)}`,
+        undefined,
+        [404],
+      );
     },
 
     async assign(repo, n, login) {

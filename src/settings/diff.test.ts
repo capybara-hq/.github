@@ -29,28 +29,40 @@ test("extra fields GitHub adds are ignored", () => {
       if (rule.parameters) rule.parameters.required_reviewers = [];
     }
   }
-  have.labels[0]!.color = have.labels[0]!.color.toUpperCase();
-  (have.labels[0] as Record<string, unknown>).id = 9;
+  const firstLabel = have.labels[0];
+  assert.ok(firstLabel);
+  firstLabel.color = firstLabel.color.toUpperCase();
+  (firstLabel as Record<string, unknown>).id = 9;
   assert.deepEqual(diffSettings(want, have), []);
 });
 
 test("a changed approval count is ruleset drift", () => {
   const have = matching();
-  const review = have.rulesets.find((r) => r.name === "main-review")!;
-  (review.rules as { parameters: { required_approving_review_count: number } }[])[0]!.parameters
-    .required_approving_review_count = 0;
+  const review = have.rulesets.find((r) => r.name === "main-review");
+  assert.ok(review);
+  const firstRule = (
+    review.rules as { parameters: { required_approving_review_count: number } }[]
+  )[0];
+  assert.ok(firstRule);
+  firstRule.parameters.required_approving_review_count = 0;
   const drift = diffSettings(want, have);
   assert.equal(drift.length, 1);
-  assert.equal(drift[0]!.kind, "ruleset");
-  assert.equal(drift[0]!.name, "main-review");
-  assert.match(drift[0]!.detail, /required_approving_review_count/);
+  const firstDrift = drift[0];
+  assert.ok(firstDrift);
+  assert.equal(firstDrift.kind, "ruleset");
+  assert.equal(firstDrift.name, "main-review");
+  assert.match(firstDrift.detail, /required_approving_review_count/);
 });
 
 test("protect-main is unmanaged-ruleset drift", () => {
   const have = matching();
   have.rulesets.push({ id: 25335593, name: "protect-main", rules: [] });
   assert.deepEqual(diffSettings(want, have), [
-    { kind: "unmanaged-ruleset", name: "protect-main", detail: "not managed by the settings script" },
+    {
+      kind: "unmanaged-ruleset",
+      name: "protect-main",
+      detail: "not managed by the settings script",
+    },
   ]);
 });
 
@@ -68,7 +80,7 @@ test("preflight refuses without the gate workflow", () => {
   have.workflows = ["name: ci\non: push\n"];
   const reasons = preflight(have);
   assert.equal(reasons.length, 1);
-  assert.match(reasons[0]!, /gate\.yml/);
+  assert.match(reasons[0] ?? "", /gate\.yml/);
 });
 
 test("preflight refuses without a recent issue-linked status", () => {
@@ -76,5 +88,5 @@ test("preflight refuses without a recent issue-linked status", () => {
   have.recentIssueLinked = 0;
   const reasons = preflight(have);
   assert.equal(reasons.length, 1);
-  assert.match(reasons[0]!, /issue-linked/);
+  assert.match(reasons[0] ?? "", /issue-linked/);
 });

@@ -16,7 +16,9 @@ test("listRecentStatuses skips PRs older than 30 days and returns the first matc
         { updated_at: new Date(now - 40 * day).toISOString(), head: { sha: "old" } },
       ],
     },
-    [`GET ${API}/repos/o/r/commits/a/statuses`]: { body: [{ context: "ci-ok", state: "success", created_at: "x" }] },
+    [`GET ${API}/repos/o/r/commits/a/statuses`]: {
+      body: [{ context: "ci-ok", state: "success", created_at: "x" }],
+    },
     [`GET ${API}/repos/o/r/commits/b/statuses`]: {
       body: [{ context: "issue-linked", state: "success", created_at: "y" }],
     },
@@ -33,5 +35,5 @@ test("upsertLabel creates the label when the update finds none", async () => {
     [`POST ${API}/repos/o/r/labels`]: { status: 201, body: {} },
   });
   await createClient({ token: "t", fetch }).upsertLabel("o/r", label);
-  assert.deepEqual(calls[1]!.body, label);
+  assert.deepEqual(calls[1]?.body, label);
 });

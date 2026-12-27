@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { createClient, type SettingsApi } from "../github.ts";
+import { ApplyError, applyDrift } from "./apply.ts";
 import { desired, TEAM_SLUG } from "./desired.ts";
 import { type Actual, type Drift, diffSettings } from "./diff.ts";
-import { ApplyError, applyDrift } from "./apply.ts";
 
 async function gather(api: SettingsApi, repo: string): Promise<Actual> {
   const [labels, rulesets, codeowners, privateReporting, workflows, statuses] = await Promise.all([
@@ -13,7 +13,14 @@ async function gather(api: SettingsApi, repo: string): Promise<Actual> {
     api.getWorkflows(repo),
     api.listRecentStatuses(repo, "issue-linked"),
   ]);
-  return { labels, rulesets, codeowners, privateReporting, workflows, recentIssueLinked: statuses.length };
+  return {
+    labels,
+    rulesets,
+    codeowners,
+    privateReporting,
+    workflows,
+    recentIssueLinked: statuses.length,
+  };
 }
 
 function token(): string {
@@ -33,7 +40,7 @@ export async function main(argv: string[]): Promise<number> {
     return 2;
   }
   const api = createClient({ token: token() });
-  const org = repo.split("/")[0]!;
+  const org = repo.slice(0, repo.indexOf("/"));
   const want = desired(await api.getTeamId(org, TEAM_SLUG));
   const have = await gather(api, repo);
   const drift = diffSettings(want, have);

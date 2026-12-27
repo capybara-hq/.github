@@ -25,7 +25,11 @@ function withoutShaLines(content: string): string {
  */
 export function skillHash(files: SkillFile[]): string {
   const hash = createHash("sha256");
-  const sorted = [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  const sorted = [...files].sort((a, b) => {
+    if (a.path < b.path) return -1;
+    if (a.path > b.path) return 1;
+    return 0;
+  });
   for (const file of sorted) {
     const text = file.content.replaceAll("\r\n", "\n");
     hash.update(`${file.path}\0${file.path === "SKILL.md" ? withoutShaLines(text) : text}\0`);
@@ -37,7 +41,10 @@ export function skillHash(files: SkillFile[]): string {
  * Sets metadata.source / version / sha256 at the end of the frontmatter, keeping every other
  * line (and any other metadata keys) as they are.
  */
-export function stampFrontmatter(skillMd: string, meta: { version: string; sha256: string }): string {
+export function stampFrontmatter(
+  skillMd: string,
+  meta: { version: string; sha256: string },
+): string {
   const match = /^---\n([\s\S]*?)\n---(\n|$)/.exec(skillMd);
   if (!match) throw new Error("SKILL.md has no frontmatter block");
   const lines = match[1].split("\n");
@@ -68,13 +75,20 @@ export function stampFrontmatter(skillMd: string, meta: { version: string; sha25
  * Stamps SKILL.md with the hash of the stamped directory. The hash ignores only the sha256
  * line, so the files are first stamped with an empty sha256, hashed, and stamped again.
  */
-export function stampSkill(files: SkillFile[], version: string): { files: SkillFile[]; sha256: string } {
+export function stampSkill(
+  files: SkillFile[],
+  version: string,
+): { files: SkillFile[]; sha256: string } {
   const withEmpty = files.map((file) =>
-    file.path === "SKILL.md" ? { ...file, content: stampFrontmatter(file.content, { version, sha256: "" }) } : file,
+    file.path === "SKILL.md"
+      ? { ...file, content: stampFrontmatter(file.content, { version, sha256: "" }) }
+      : file,
   );
   const sha256 = skillHash(withEmpty);
   const stamped = withEmpty.map((file) =>
-    file.path === "SKILL.md" ? { ...file, content: stampFrontmatter(file.content, { version, sha256 }) } : file,
+    file.path === "SKILL.md"
+      ? { ...file, content: stampFrontmatter(file.content, { version, sha256 }) }
+      : file,
   );
   return { files: stamped, sha256 };
 }

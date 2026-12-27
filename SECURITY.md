@@ -13,8 +13,8 @@ We do not promise a fixed time to a fix; it depends on severity.
 
 ## Supported versions
 
-| Version | Security fixes |
-|---|---|
+| Version    | Security fixes      |
+| ---------- | ------------------- |
 | Before 1.0 | Latest release only |
 
 Fixes ship in the next release. We do not backport.

@@ -37,11 +37,31 @@ export function desired(teamId: number): Desired {
   };
   return {
     labels: [
-      { name: "needs-triage", color: "fbca04", description: "Waiting for a maintainer to look at it" },
-      { name: "needs-info", color: "d93f0b", description: "Waiting for more information from the author" },
-      { name: "accepted", color: "0e8a16", description: "Accepted: ready for a contributor to take" },
-      { name: "good first issue", color: "7057ff", description: "Accepted and suited to a first contribution" },
-      { name: "help wanted", color: "008672", description: "Accepted and open to community contributors" },
+      {
+        name: "needs-triage",
+        color: "fbca04",
+        description: "Waiting for a maintainer to look at it",
+      },
+      {
+        name: "needs-info",
+        color: "d93f0b",
+        description: "Waiting for more information from the author",
+      },
+      {
+        name: "accepted",
+        color: "0e8a16",
+        description: "Accepted: ready for a contributor to take",
+      },
+      {
+        name: "good first issue",
+        color: "7057ff",
+        description: "Accepted and suited to a first contribution",
+      },
+      {
+        name: "help wanted",
+        color: "008672",
+        description: "Accepted and open to community contributors",
+      },
     ],
     rulesets: [
       {

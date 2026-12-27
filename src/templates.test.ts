@@ -11,7 +11,7 @@ type Field = { type: string; label: string; required: boolean };
 /** Minimal reader for the issue form shape: `body:` items with `type:`, `attributes.label:` and `validations.required:`. */
 function parseBody(yaml: string): Field[] {
   const lines = yaml.split("\n");
-  const start = lines.findIndex((l) => l === "body:");
+  const start = lines.indexOf("body:");
   assert.notEqual(start, -1, "form has a body:");
   const fields: Field[] = [];
   let current: Field | undefined;
@@ -33,7 +33,9 @@ function parseBody(yaml: string): Field[] {
 
 for (const kind of ["bug", "feature"] as const) {
   test(`${kind} form lists exactly FORM_SECTIONS`, () => {
-    const fields = parseBody(read(`.github/ISSUE_TEMPLATE/${kind}.yml`)).filter((f) => f.type !== "markdown");
+    const fields = parseBody(read(`.github/ISSUE_TEMPLATE/${kind}.yml`)).filter(
+      (f) => f.type !== "markdown",
+    );
     assert.deepEqual(
       fields.map(({ label, required }) => ({ label, required })),
       FORM_SECTIONS[kind],

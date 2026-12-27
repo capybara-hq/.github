@@ -4,17 +4,23 @@ import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { type SkillFile, stampSkill } from "./hash.ts";
 
-const git = (args: string[]): string => execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const git = (args: string[]): string =>
+  execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
 function listFiles(dir: string, prefix = ""): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory() ? listFiles(join(dir, entry.name), `${prefix}${entry.name}/`) : [`${prefix}${entry.name}`],
+    entry.isDirectory()
+      ? listFiles(join(dir, entry.name), `${prefix}${entry.name}/`)
+      : [`${prefix}${entry.name}`],
   );
 }
 
 function main(): void {
-  const { values } = parseArgs({ options: { to: { type: "string" }, version: { type: "string" } } });
-  if (!values.to || !values.version) throw new Error("usage: node src/sync/cli.ts --to <repo path> --version <tag>");
+  const { values } = parseArgs({
+    options: { to: { type: "string" }, version: { type: "string" } },
+  });
+  if (!values.to || !values.version)
+    throw new Error("usage: node src/sync/cli.ts --to <repo path> --version <tag>");
   const { to, version } = values;
   try {
     git(["rev-parse", "--verify", "--quiet", `refs/tags/${version}^{commit}`]);
@@ -23,7 +29,9 @@ function main(): void {
   }
 
   // Read everything from the tag first so that nothing is written if any read fails.
-  const paths = git(["ls-tree", "-r", "--name-only", version, "skills/"]).split("\n").filter(Boolean);
+  const paths = git(["ls-tree", "-r", "--name-only", version, "skills/"])
+    .split("\n")
+    .filter(Boolean);
   const skills = new Map<string, SkillFile[]>();
   for (const path of paths) {
     const [, name, ...rest] = path.split("/");
@@ -33,7 +41,8 @@ function main(): void {
     skills.set(name, files);
   }
   for (const [name, files] of skills) {
-    if (!files.some((file) => file.path === "SKILL.md")) throw new Error(`skill ${name} has no SKILL.md`);
+    if (!files.some((file) => file.path === "SKILL.md"))
+      throw new Error(`skill ${name} has no SKILL.md`);
   }
 
   for (const [name, files] of skills) {
@@ -50,7 +59,9 @@ function main(): void {
       mkdirSync(dirname(dest), { recursive: true });
       writeFileSync(dest, file.content);
     }
-    console.log(`synced ${name} (${stamped.length} files, ${version}, sha256 ${sha256.slice(0, 12)})`);
+    console.log(
+      `synced ${name} (${stamped.length} files, ${version}, sha256 ${sha256.slice(0, 12)})`,
+    );
   }
 }
 

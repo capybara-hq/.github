@@ -48,8 +48,15 @@ test("committersToCheck dedupes by name and drops github-actions[bot] and the al
 });
 
 test("isSignComment ignores case and surrounding space, but not other text or the bot", () => {
-  assert.ok(isSignComment(comment({ body: `  ${DEFAULT_SIGN_PHRASE.toUpperCase()}\n` }), DEFAULT_SIGN_PHRASE));
-  assert.ok(!isSignComment(comment({ body: `${DEFAULT_SIGN_PHRASE}, maybe` }), DEFAULT_SIGN_PHRASE));
+  assert.ok(
+    isSignComment(
+      comment({ body: `  ${DEFAULT_SIGN_PHRASE.toUpperCase()}\n` }),
+      DEFAULT_SIGN_PHRASE,
+    ),
+  );
+  assert.ok(
+    !isSignComment(comment({ body: `${DEFAULT_SIGN_PHRASE}, maybe` }), DEFAULT_SIGN_PHRASE),
+  );
   assert.ok(!isSignComment(comment({ login: "github-actions[bot]" }), DEFAULT_SIGN_PHRASE));
 });
 
@@ -88,12 +95,22 @@ test("decideCla: signed on file, signed by comment now, not signed, unknown", ()
     ["Nobody"],
   );
   assert.deepEqual(d.newSignatures, [
-    { name: "bob", id: 20, comment_id: 99, created_at: "2026-11-10T00:00:00Z", repoId: 7, pullRequestNo: 42 },
+    {
+      name: "bob",
+      id: 20,
+      comment_id: 99,
+      created_at: "2026-11-10T00:00:00Z",
+      repoId: 7,
+      pullRequestNo: 42,
+    },
   ]);
   const status = claStatus(d);
   assert.equal(status.state, "failure");
   assert.equal(status.description, "Not signed yet: carol, Nobody");
-  const text = claComment(d, { documentUrl: "https://example.com/CLA.md", phrase: DEFAULT_SIGN_PHRASE });
+  const text = claComment(d, {
+    documentUrl: "https://example.com/CLA.md",
+    phrase: DEFAULT_SIGN_PHRASE,
+  });
   assert.match(text, /\*\*2\*\* out of \*\*4\*\*/);
   assert.match(text, /:x: @carol/);
   assert.match(text, /\*\*Nobody\*\* seems not to be a GitHub user/);
@@ -109,6 +126,12 @@ test("decideCla with nobody to check is all signed", () => {
     repoId: 7,
     pr: 1,
   });
-  assert.deepEqual(claStatus(d), { state: "success", description: "All contributors have signed the CLA" });
-  assert.match(claComment(d, { documentUrl: "u", phrase: DEFAULT_SIGN_PHRASE }), /All contributors have signed/);
+  assert.deepEqual(claStatus(d), {
+    state: "success",
+    description: "All contributors have signed the CLA",
+  });
+  assert.match(
+    claComment(d, { documentUrl: "u", phrase: DEFAULT_SIGN_PHRASE }),
+    /All contributors have signed/,
+  );
 });

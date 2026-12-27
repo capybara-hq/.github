@@ -39,5 +39,8 @@ export function decideClaim(input: { commenter: string; issue: IssueState }): {
       message: `This issue is already assigned to ${names}. Pick another accepted issue, or ask in this thread.`,
     };
   }
-  return { action: "assign", message: `Assigned to @${commenter}. Open a PR with \`Closes #${issue.number}\` when ready.` };
+  return {
+    action: "assign",
+    message: `Assigned to @${commenter}. Open a PR with \`Closes #${issue.number}\` when ready.`,
+  };
 }

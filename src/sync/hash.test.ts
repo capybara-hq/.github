@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -10,14 +17,24 @@ const FIXTURE_SHA256 = "cef1a6784ece247858b9144b07a58ac47ffa8c51520e2b1d817421a3
 const STAMPED_FIXTURE_SHA256 = "7571c66c01170d67878bb2d691f6c7980ae762412c65e1a602077baa2f9b5a4b";
 const fixtureDir = new URL("./fixtures/skill/", import.meta.url);
 const fixture = (): SkillFile[] =>
-  ["SKILL.md", "extra.md"].map((path) => ({ path, content: readFileSync(new URL(path, fixtureDir), "utf8") }));
+  ["SKILL.md", "extra.md"].map((path) => ({
+    path,
+    content: readFileSync(new URL(path, fixtureDir), "utf8"),
+  }));
 
 const stampedDir = new URL("./fixtures/stamped/", import.meta.url);
 const stampedFixture = (): SkillFile[] =>
-  ["SKILL.md", "extra.md"].map((path) => ({ path, content: readFileSync(new URL(path, stampedDir), "utf8") }));
+  ["SKILL.md", "extra.md"].map((path) => ({
+    path,
+    content: readFileSync(new URL(path, stampedDir), "utf8"),
+  }));
 
 const stamped = (sha256: string): SkillFile[] =>
-  fixture().map((f) => (f.path === "SKILL.md" ? { ...f, content: stampFrontmatter(f.content, { version: "v1.0.0", sha256 }) } : f));
+  fixture().map((f) =>
+    f.path === "SKILL.md"
+      ? { ...f, content: stampFrontmatter(f.content, { version: "v1.0.0", sha256 }) }
+      : f,
+  );
 
 test("hash ignores the sha256 line", () => {
   assert.equal(skillHash(stamped("")), skillHash(stamped("abc123")));
@@ -25,11 +42,15 @@ test("hash ignores the sha256 line", () => {
 
 test("hash changes when any file changes", () => {
   const base = skillHash(fixture());
-  const changed = fixture().map((f) => (f.path === "extra.md" ? { ...f, content: `${f.content}x` } : f));
+  const changed = fixture().map((f) =>
+    f.path === "extra.md" ? { ...f, content: `${f.content}x` } : f,
+  );
   assert.notEqual(skillHash(changed), base);
   const renamed = fixture().map((f) => (f.path === "extra.md" ? { ...f, path: "other.md" } : f));
   assert.notEqual(skillHash(renamed), base);
-  const body = fixture().map((f) => (f.path === "SKILL.md" ? { ...f, content: `${f.content}x` } : f));
+  const body = fixture().map((f) =>
+    f.path === "SKILL.md" ? { ...f, content: `${f.content}x` } : f,
+  );
   assert.notEqual(skillHash(body), base);
 });
 
@@ -61,7 +82,9 @@ test("stamping keeps existing lines and replaces an existing metadata block", ()
 });
 
 test("a sha256-looking line in the body does not break the fixed point", () => {
-  const files = fixture().map((f) => (f.path === "SKILL.md" ? { ...f, content: `${f.content}\n  sha256: abc\n` } : f));
+  const files = fixture().map((f) =>
+    f.path === "SKILL.md" ? { ...f, content: `${f.content}\n  sha256: abc\n` } : f,
+  );
   const result = stampSkill(files, "v1.0.0");
   assert.equal(skillHash(result.files), result.sha256);
   assert.ok(result.files[0].content.includes("\n  sha256: abc\n"));
@@ -89,10 +112,14 @@ test("cli copies a tagged skill, stamps it, and removes stale files", () => {
   const cli = new URL("./cli.ts", import.meta.url).pathname;
   const repo = mkdtempSync(join(tmpdir(), "sync-src-"));
   const target = mkdtempSync(join(tmpdir(), "sync-dst-"));
-  const git = (...args: string[]) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8" });
+  const git = (...args: string[]) =>
+    execFileSync("git", ["-C", repo, ...args], { encoding: "utf8" });
   git("init", "-q");
   mkdirSync(join(repo, "skills/demo"), { recursive: true });
-  writeFileSync(join(repo, "skills/demo/SKILL.md"), '---\nname: demo\ndescription: "Demo skill."\n---\n\n# Demo\n');
+  writeFileSync(
+    join(repo, "skills/demo/SKILL.md"),
+    '---\nname: demo\ndescription: "Demo skill."\n---\n\n# Demo\n',
+  );
   writeFileSync(join(repo, "skills/demo/extra.md"), "extra\n");
   git("add", ".");
   git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "init");
@@ -119,7 +146,10 @@ test("cli copies a tagged skill, stamps it, and removes stale files", () => {
   assert.equal(readFileSync(join(dir, "extra.md"), "utf8"), "extra\n");
   const skillMd = readFileSync(join(dir, "SKILL.md"), "utf8");
   assert.match(skillMd, /^ {2}version: v0\.0\.1$/m);
-  const files = ["SKILL.md", "extra.md"].map((path) => ({ path, content: readFileSync(join(dir, path), "utf8") }));
+  const files = ["SKILL.md", "extra.md"].map((path) => ({
+    path,
+    content: readFileSync(join(dir, path), "utf8"),
+  }));
   assert.equal(/^ {2}sha256: ([0-9a-f]{64})$/m.exec(skillMd)?.[1], skillHash(files));
   assert.ok(skillMd.startsWith('---\nname: demo\ndescription: "Demo skill."\n'));
 });

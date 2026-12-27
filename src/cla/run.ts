@@ -42,12 +42,19 @@ const MAX_WRITE_ATTEMPTS = 3;
 function parseFile(text: string | undefined): SignatureFile {
   if (text === undefined) return { signedContributors: [] };
   const parsed = JSON.parse(text) as Partial<SignatureFile>;
-  if (!Array.isArray(parsed.signedContributors)) throw new Error("signature file has no signedContributors array");
+  if (!Array.isArray(parsed.signedContributors))
+    throw new Error("signature file has no signedContributors array");
   return { signedContributors: parsed.signedContributors };
 }
 
 /** Checks every committer of the open PR, records new comment signatures, and reports. */
-async function check(gh: Api, repo: string, n: number, repoId: number, config: ClaConfig): Promise<void> {
+async function check(
+  gh: Api,
+  repo: string,
+  n: number,
+  repoId: number,
+  config: ClaConfig,
+): Promise<void> {
   const pr = await gh.getPR(repo, n);
   const committers = committersToCheck(await gh.listCommitters(repo, n), config.allowlist);
   const comments = committers.length > 0 ? await gh.listComments(repo, n) : [];
@@ -68,7 +75,8 @@ async function check(gh: Api, repo: string, n: number, repoId: number, config: C
       message: `${names} signed the CLA in ${repo}#${n}`,
     });
     if (written) break;
-    if (attempt >= MAX_WRITE_ATTEMPTS) throw new Error(`could not write ${config.path}: it kept changing`);
+    if (attempt >= MAX_WRITE_ATTEMPTS)
+      throw new Error(`could not write ${config.path}: it kept changing`);
   }
 
   const status = claStatus(decision);

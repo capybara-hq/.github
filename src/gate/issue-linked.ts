@@ -30,7 +30,11 @@ const success = (description: string) => ({
 });
 
 /** The reason an issue does not qualify for `author`, or null when it does. */
-function problem(number: number, issue: IssueState | null | undefined, login: string): string | null {
+function problem(
+  number: number,
+  issue: IssueState | null | undefined,
+  login: string,
+): string | null {
   if (!issue) return `#${number} not found in this repository`;
   if (issue.state === "closed") return `#${number} is closed`;
   if (!isAccepted(issue.labels)) return `#${number} is not accepted yet`;

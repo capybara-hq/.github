@@ -1,5 +1,5 @@
 import type { Label, Ruleset } from "../github.ts";
-import { GATE_WORKFLOW, type Desired } from "./desired.ts";
+import { type Desired, GATE_WORKFLOW } from "./desired.ts";
 
 export type Actual = {
   labels: Label[];
@@ -42,7 +42,10 @@ function covers(want: unknown, have: unknown): boolean {
 function firstMismatch(want: unknown, have: unknown, path: string): string {
   if (want !== null && typeof want === "object" && !Array.isArray(want)) {
     for (const [k, v] of Object.entries(want)) {
-      const h = have !== null && typeof have === "object" ? (have as Record<string, unknown>)[k] : undefined;
+      const h =
+        have !== null && typeof have === "object"
+          ? (have as Record<string, unknown>)[k]
+          : undefined;
       if (!covers(v, h)) return firstMismatch(v, h, path ? `${path}.${k}` : k);
     }
   }
@@ -56,7 +59,10 @@ export function diffSettings(want: Desired, have: Actual): Drift[] {
     const found = have.labels.find((l) => l.name === label.name);
     if (!found) {
       drift.push({ kind: "label", name: label.name, detail: "missing" });
-    } else if (found.color.toLowerCase() !== label.color || found.description !== label.description) {
+    } else if (
+      found.color.toLowerCase() !== label.color ||
+      found.description !== label.description
+    ) {
       drift.push({ kind: "label", name: label.name, detail: "color or description differs" });
     }
   }
@@ -70,7 +76,11 @@ export function diffSettings(want: Desired, have: Actual): Drift[] {
   }
   for (const r of have.rulesets) {
     if (!want.rulesets.some((w) => w.name === r.name)) {
-      drift.push({ kind: "unmanaged-ruleset", name: r.name, detail: "not managed by the settings script" });
+      drift.push({
+        kind: "unmanaged-ruleset",
+        name: r.name,
+        detail: "not managed by the settings script",
+      });
     }
   }
 
@@ -85,7 +95,11 @@ export function diffSettings(want: Desired, have: Actual): Drift[] {
   }
 
   if (!have.privateReporting) {
-    drift.push({ kind: "private-reporting", name: "private vulnerability reporting", detail: "disabled" });
+    drift.push({
+      kind: "private-reporting",
+      name: "private vulnerability reporting",
+      detail: "disabled",
+    });
   }
   return drift;
 }

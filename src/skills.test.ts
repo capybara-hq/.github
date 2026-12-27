@@ -6,7 +6,8 @@ const root = new URL("../", import.meta.url);
 const SKILLS = ["onboarding", "contributing", "reviewing-prs"];
 const ALLOWED_COMMANDS = ["pnpm doctor:env", "pnpm verify", "pnpm wt:new"];
 
-const read = (name: string): string => readFileSync(new URL(`skills/${name}/SKILL.md`, root), "utf8");
+const read = (name: string): string =>
+  readFileSync(new URL(`skills/${name}/SKILL.md`, root), "utf8");
 
 /** Top-level `key: value` pairs of the YAML frontmatter (single-line values only). */
 function frontmatter(text: string): Record<string, string> {
@@ -25,7 +26,10 @@ test("every skill has matching name and a description under 1024 chars", () => {
     const fields = frontmatter(read(name));
     assert.equal(fields.name, name, `${name}: frontmatter name matches the directory`);
     assert.ok(fields.description, `${name}: has a description`);
-    assert.ok(fields.description.length <= 1024, `${name}: description is ${fields.description.length} chars`);
+    assert.ok(
+      fields.description.length <= 1024,
+      `${name}: description is ${fields.description.length} chars`,
+    );
   }
 });
 
