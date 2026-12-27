@@ -5,14 +5,14 @@ A repository may add its own `CONTRIBUTING.md` for specifics; it links back here
 
 ## Two kinds of contributors, one flow
 
-| | Core developer | Community contributor |
-|---|---|---|
-| Who | Member of the `capybara-hq` org with write access | Anyone with a GitHub account |
-| Pushes to | branches in `capybara-hq/<repo>` (`origin`) | branches in your fork (`origin`); `capybara-hq/<repo>` is `upstream` |
-| Starts from | anything (an issue is optional) | an issue labeled `accepted` and assigned to you |
-| Base for new branches and diffs | `origin/main` | `upstream/main` |
-| CI on your PR | runs immediately | GitHub's "approve and run" for first-time contributors (also delays `issue-linked`) |
-| Merge | a maintainer approves and merges | same |
+|                                 | Core developer                                    | Community contributor                                                               |
+| ------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Who                             | Member of the `capybara-hq` org with write access | Anyone with a GitHub account                                                        |
+| Pushes to                       | branches in `capybara-hq/<repo>` (`origin`)       | branches in your fork (`origin`); `capybara-hq/<repo>` is `upstream`                |
+| Starts from                     | anything (an issue is optional)                   | an issue labeled `accepted` and assigned to you                                     |
+| Base for new branches and diffs | `origin/main`                                     | `upstream/main`                                                                     |
+| CI on your PR                   | runs immediately                                  | GitHub's "approve and run" for first-time contributors (also delays `issue-linked`) |
+| Merge                           | a maintainer approves and merges                  | same                                                                                |
 
 Everything else is the same: a worktree per task, a design doc first for larger changes (reviewed
 by a maintainer), Conventional Commits, changesets, the quick local check before pushing, a PR
@@ -86,9 +86,9 @@ Each repository has an `AGENTS.md` describing its layout and rules, for example
 Tier 1 agents are Claude Code, Codex, Antigravity, Cursor, Gemini CLI and GitHub Copilot; others
 are best effort. Smoke test results (date, version) are recorded here.
 
-| Agent | Version | Date | Result |
-|---|---|---|---|
-| _to be filled_ | | | |
+| Agent          | Version | Date | Result |
+| -------------- | ------- | ---- | ------ |
+| _to be filled_ |         |      |        |
 
 ## Code of conduct and security
 

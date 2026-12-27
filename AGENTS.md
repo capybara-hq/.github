@@ -7,19 +7,19 @@ TypeScript (Node 24 native type stripping + `node --test`), pnpm, Apache-2.0.
 
 ## Repository map
 
-| Path | What it is |
-|---|---|
-| `.github/workflows/gate.yml`, `cla.yml` | Reusable workflows consumed across `capybara-hq/*` at `@v2` (`issue-linked` gate, `/claim`, issue form checks, CLA bot); neither uses `pull_request_target` |
-| `.github/workflows/pr-event.yml`, `community.yml` | Reference two-stage `pull_request` -> `workflow_run` caller workflows copied by consuming repositories |
-| `.github/workflows/ci.yml`, `release.yml` | This repository's own CI (`ci-ok`) and tag release workflow |
-| `src/gate/`, `src/cla/`, `src/pr-event.ts`, `src/github.ts` | Gate, `/claim`, CLA and untrusted `pr-event` artifact validation logic + `*.test.ts` |
-| `src/settings/` | Organization repository ruleset, label and `CODEOWNERS` drift checker / applier |
-| `src/sync/` | Skill stamper and sync CLI (`node src/sync/cli.ts --to <repo-path> --version <tag>`) |
-| `src/release.ts` | Reads `package.json` `version` on `main` and emits `v<version>` + moving `v<major>` tags when untagged |
-| `skills/{onboarding,contributing,reviewing-prs}/` | Source of truth for shared skills synced to `.agents/skills/` across `capybara-hq` repositories |
-| `profile/README.md` | Organization profile displayed on `github.com/capybara-hq` |
-| `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` | Organization-wide contributor, conduct and vulnerability reporting policies |
-| `scripts/` | SVG helper (`logo-svg.ts`) and dev tooling (`worktree.mjs`, `doctor.mjs`, `verify.mjs`) |
+| Path                                                        | What it is                                                                                                                                                  |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/gate.yml`, `cla.yml`                     | Reusable workflows consumed across `capybara-hq/*` at `@v2` (`issue-linked` gate, `/claim`, issue form checks, CLA bot); neither uses `pull_request_target` |
+| `.github/workflows/pr-event.yml`, `community.yml`           | Reference two-stage `pull_request` -> `workflow_run` caller workflows copied by consuming repositories                                                      |
+| `.github/workflows/ci.yml`, `release.yml`                   | This repository's own CI (`ci-ok`) and tag release workflow                                                                                                 |
+| `src/gate/`, `src/cla/`, `src/pr-event.ts`, `src/github.ts` | Gate, `/claim`, CLA and untrusted `pr-event` artifact validation logic + `*.test.ts`                                                                        |
+| `src/settings/`                                             | Organization repository ruleset, label and `CODEOWNERS` drift checker / applier                                                                             |
+| `src/sync/`                                                 | Skill stamper and sync CLI (`node src/sync/cli.ts --to <repo-path> --version <tag>`)                                                                        |
+| `src/release.ts`                                            | Reads `package.json` `version` on `main` and emits `v<version>` + moving `v<major>` tags when untagged                                                      |
+| `skills/{onboarding,contributing,reviewing-prs}/`           | Source of truth for shared skills synced to `.agents/skills/` across `capybara-hq` repositories                                                             |
+| `profile/README.md`                                         | Organization profile displayed on `github.com/capybara-hq`                                                                                                  |
+| `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`      | Organization-wide contributor, conduct and vulnerability reporting policies                                                                                 |
+| `scripts/`                                                  | SVG helper (`logo-svg.ts`) and dev tooling (`worktree.mjs`, `doctor.mjs`, `verify.mjs`, `check-code-size.mjs`)                                              |
 
 ## Rules
 
@@ -41,15 +41,24 @@ TypeScript (Node 24 native type stripping + `node --test`), pnpm, Apache-2.0.
   without `pnpm install` at call time.
 - **Language:** English for docs (except intentional bilingual profile terms), code, comments,
   identifiers and commit messages.
+- **Formatting, linting and readability:** `biome.json` enforces strict formatting (2-space indent,
+  100-char line width, double quotes, sorted imports) and lint rules (`noExplicitAny`,
+  `noNonNullAssertion`, `noNestedTernary`, `noUnused*`, `useTemplate`, `useOptionalChain`, and
+  `noExcessiveCognitiveComplexity` ≤ 25) with zero warnings (`pnpm lint`). Source and script files
+  under `src/` and `scripts/` (excluding `*.test.ts`) are capped at 800 lines
+  (`pnpm check:code-size`).
 
 ## Commands
 
 ```bash
 pnpm install
+pnpm lint            # biome check --error-on-warnings .
+pnpm format          # biome check --write .
+pnpm check:code-size # enforce <= 800 lines per non-test file in src/ and scripts/
 pnpm typecheck       # tsc --noEmit
 pnpm test            # node --test "src/**/*.test.ts"
 pnpm doctor:env      # check environment (--json, --fix; use pnpm -s for clean JSON)
-pnpm verify          # local check: typecheck + node --test (--fast / --json)
+pnpm verify          # local check: lint + code-size + typecheck + node --test (--fast / --json)
 pnpm wt:new <branch> # start a task worktree under .worktrees/ (`pnpm wt:prune` cleans merged ones)
 ```
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Handler, fakeFetch } from "../fake-fetch.ts";
+import { fakeFetch, type Handler } from "../fake-fetch.ts";
 import { createClient } from "../github.ts";
 import { runGate } from "./run.ts";
 
@@ -47,10 +47,14 @@ test("labeling an issue accepted re-evaluates the PR that closes it and deletes 
     [`GET ${API}/repos/${REPO}/pulls?state=open&per_page=100`]: {
       body: [rawPR(5, "Closes #12"), rawPR(6, "Unrelated")],
     },
-    [`GET ${API}/repos/${REPO}/collaborators/stranger/permission`]: { body: { permission: "read" } },
+    [`GET ${API}/repos/${REPO}/collaborators/stranger/permission`]: {
+      body: { permission: "read" },
+    },
     [`GET ${API}/repos/${REPO}/issues/12`]: { body: issue(12, ["accepted"]) },
     [`POST ${API}/repos/${REPO}/statuses/sha5`]: { status: 201 },
-    [`GET ${comments(5)}`]: { body: [{ id: 77, body: "<!-- capybara-gate:issue-linked -->\nold" }] },
+    [`GET ${comments(5)}`]: {
+      body: [{ id: 77, body: "<!-- capybara-gate:issue-linked -->\nold" }],
+    },
     [`DELETE ${API}/repos/${REPO}/issues/comments/77`]: { status: 204 },
   });
   await runGate(
@@ -66,7 +70,12 @@ test("labeling an issue accepted re-evaluates the PR that closes it and deletes 
 const ISSUE_URL = `${API}/repos/${REPO}/issues/20`;
 const openedPayload = (action: string, body: string, labels: string[] = []) => ({
   action,
-  issue: { number: 20, body, user: { login: "stranger", type: "User" }, labels: labels.map((name) => ({ name })) },
+  issue: {
+    number: 20,
+    body,
+    user: { login: "stranger", type: "User" },
+    labels: labels.map((name) => ({ name })),
+  },
 });
 
 test("issues opened without sections adds needs-info and comments once; edited with sections removes needs-info", async () => {
@@ -77,18 +86,26 @@ test("issues opened without sections adds needs-info and comments once; edited w
     [`GET ${comments(20)}`]: { body: [] },
     [`POST ${ISSUE_URL}/comments`]: { status: 201 },
   });
-  await runGate({ name: "issues", payload: openedPayload("opened", "just a vague idea"), repo: REPO }, opened.gh);
+  await runGate(
+    { name: "issues", payload: openedPayload("opened", "just a vague idea"), repo: REPO },
+    opened.gh,
+  );
   const labelBodies = opened.calls.filter((c) => c.key.endsWith("/labels")).map((c) => c.body);
   assert.deepEqual(labelBodies, [{ labels: ["needs-triage"] }, { labels: ["needs-info"] }]);
   assert.equal(opened.calls.filter((c) => c.key === `POST ${ISSUE_URL}/comments`).length, 1);
-  const text = (opened.calls.at(-1)?.body as { body: string }).body;
+  const lastComment = opened.calls.at(-1);
+  assert.ok(lastComment);
+  const text = (lastComment.body as { body: string }).body;
   assert.ok(text.startsWith("<!-- capybara-gate:issue-format -->"));
 
-  const full = "### What happened\n\nIt broke\n\n### Steps to reproduce\n\n1. run\n\n### Expected behavior\n\nWorks\n\n### Version or commit\n\n1.0";
+  const full =
+    "### What happened\n\nIt broke\n\n### Steps to reproduce\n\n1. run\n\n### Expected behavior\n\nWorks\n\n### Version or commit\n\n1.0";
   const edited = setup({
     ...perm,
     [`DELETE ${ISSUE_URL}/labels/needs-info`]: { body: [] },
-    [`GET ${comments(20)}`]: { body: [{ id: 3, body: "<!-- capybara-gate:issue-format -->\nold" }] },
+    [`GET ${comments(20)}`]: {
+      body: [{ id: 3, body: "<!-- capybara-gate:issue-format -->\nold" }],
+    },
     [`DELETE ${API}/repos/${REPO}/issues/comments/3`]: { status: 204 },
   });
   await runGate(
@@ -108,13 +125,19 @@ test("/claim on an accepted unassigned issue assigns the commenter", async () =>
   await runGate(
     {
       name: "issue_comment",
-      payload: { action: "created", issue: { number: 20 }, comment: { body: "/claim\nthanks", user: { login: "dev" } } },
+      payload: {
+        action: "created",
+        issue: { number: 20 },
+        comment: { body: "/claim\nthanks", user: { login: "dev" } },
+      },
       repo: REPO,
     },
     gh,
   );
   assert.deepEqual(calls.find((c) => c.key.endsWith("/assignees"))?.body, { assignees: ["dev"] });
-  const reply = (calls.at(-1)?.body as { body: string }).body;
+  const lastReply = calls.at(-1);
+  assert.ok(lastReply);
+  const reply = (lastReply.body as { body: string }).body;
   assert.ok(reply.startsWith("<!-- capybara-gate:claim -->"));
   assert.match(reply, /Assigned to @dev/);
 });
@@ -128,26 +151,38 @@ test("/claim whose assignment did not stick says a maintainer will assign", asyn
   await runGate(
     {
       name: "issue_comment",
-      payload: { action: "created", issue: { number: 20 }, comment: { body: "/claim", user: { login: "dev" } } },
+      payload: {
+        action: "created",
+        issue: { number: 20 },
+        comment: { body: "/claim", user: { login: "dev" } },
+      },
       repo: REPO,
     },
     gh,
   );
-  const reply = (calls.at(-1)?.body as { body: string }).body;
+  const lastReply = calls.at(-1);
+  assert.ok(lastReply);
+  const reply = (lastReply.body as { body: string }).body;
   assert.match(reply, /@dev could not assign you automatically; a maintainer will assign you/);
   assert.doesNotMatch(reply, /Assigned to/);
 });
 
 test("issues opened adds needs-triage unless already triaged", async () => {
-  const full = "### What happened\n\nIt broke\n\n### Steps to reproduce\n\n1. run\n\n### Expected behavior\n\nWorks\n\n### Version or commit\n\n1.0";
+  const full =
+    "### What happened\n\nIt broke\n\n### Steps to reproduce\n\n1. run\n\n### Expected behavior\n\nWorks\n\n### Version or commit\n\n1.0";
   const perm = { [`GET ${API}/repos/${REPO}/collaborators/stranger/permission`]: { status: 404 } };
   const base = { ...perm, [`GET ${comments(20)}`]: { body: [] } };
   const plain = setup({ ...base, [`POST ${ISSUE_URL}/labels`]: { body: [] } });
   await runGate({ name: "issues", payload: openedPayload("opened", full), repo: REPO }, plain.gh);
-  assert.deepEqual(plain.calls.find((c) => c.key.endsWith("/labels"))?.body, { labels: ["needs-triage"] });
+  assert.deepEqual(plain.calls.find((c) => c.key.endsWith("/labels"))?.body, {
+    labels: ["needs-triage"],
+  });
 
   const accepted = setup(base);
-  await runGate({ name: "issues", payload: openedPayload("opened", full, ["accepted"]), repo: REPO }, accepted.gh);
+  await runGate(
+    { name: "issues", payload: openedPayload("opened", full, ["accepted"]), repo: REPO },
+    accepted.gh,
+  );
   assert.ok(!accepted.calls.some((c) => c.key.endsWith("/labels")));
 
   const edited = setup(base);
@@ -189,8 +224,12 @@ test("a permission lookup failure for a PR author fails the status without a com
 
 test("a pr-event run evaluates the API's current head SHA and body, not the payload's", async () => {
   const { gh, calls } = setup({
-    [`GET ${API}/repos/${REPO}/pulls/5`]: { body: { ...rawPR(5, "Closes #12"), head: { sha: "newsha" } } },
-    [`GET ${API}/repos/${REPO}/collaborators/stranger/permission`]: { body: { permission: "read" } },
+    [`GET ${API}/repos/${REPO}/pulls/5`]: {
+      body: { ...rawPR(5, "Closes #12"), head: { sha: "newsha" } },
+    },
+    [`GET ${API}/repos/${REPO}/collaborators/stranger/permission`]: {
+      body: { permission: "read" },
+    },
     [`GET ${API}/repos/${REPO}/issues/12`]: { body: issue(12, ["accepted"]) },
     [`POST ${API}/repos/${REPO}/statuses/newsha`]: { status: 201 },
     [`GET ${comments(5)}`]: { body: [] },
@@ -205,8 +244,9 @@ test("a pr-event run evaluates the API's current head SHA and body, not the payl
     gh,
   );
   const status = calls.find((c) => c.key.includes("/statuses/"));
-  assert.equal(status?.key, `POST ${API}/repos/${REPO}/statuses/newsha`);
-  assert.equal((status?.body as { state: string }).state, "success");
+  assert.ok(status);
+  assert.equal(status.key, `POST ${API}/repos/${REPO}/statuses/newsha`);
+  assert.equal((status.body as { state: string }).state, "success");
 });
 
 test("a pr-event run skips a closed PR and a run without a validated number", async () => {
@@ -223,6 +263,9 @@ test("a pr-event run skips a closed PR and a run without a validated number", as
 
 test("pull_request_target is no longer handled", async () => {
   const { gh, calls } = setup({});
-  await runGate({ name: "pull_request_target", payload: { action: "opened", number: 5 }, repo: REPO }, gh);
+  await runGate(
+    { name: "pull_request_target", payload: { action: "opened", number: 5 }, repo: REPO },
+    gh,
+  );
   assert.equal(calls.length, 0);
 });

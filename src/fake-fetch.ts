@@ -19,4 +19,3 @@ export function fakeFetch(table: Record<string, Handler>) {
   }) as typeof fetch;
   return { fetch: impl, calls };
 }
-

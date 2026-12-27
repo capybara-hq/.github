@@ -20,13 +20,13 @@ Your team can share skills, connect internal tools and review sensitive actions.
 
 ## Repositories
 
-| Repository | Start here for |
-|---|---|
-| [core](https://github.com/capybara-hq/core) | The platform, web app, CLI, SDK and deployment guides |
+| Repository                                        | Start here for                                                    |
+| ------------------------------------------------- | ----------------------------------------------------------------- |
+| [core](https://github.com/capybara-hq/core)       | The platform, web app, CLI, SDK and deployment guides             |
 | [plugins](https://github.com/capybara-hq/plugins) | Official plugins, the marketplace and examples for plugin authors |
-| [clients](https://github.com/capybara-hq/clients) | Desktop and mobile clients for your own Capybara deployment |
-| [website](https://github.com/capybara-hq/website) | The bilingual project website |
-| [.github](https://github.com/capybara-hq/.github) | Community guides and shared workflows |
+| [clients](https://github.com/capybara-hq/clients) | Desktop and mobile clients for your own Capybara deployment       |
+| [website](https://github.com/capybara-hq/website) | The bilingual project website                                     |
+| [.github](https://github.com/capybara-hq/.github) | Community guides and shared workflows                             |
 
 ## Why Capybara?
 

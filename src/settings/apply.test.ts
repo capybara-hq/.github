@@ -20,10 +20,12 @@ const have = (over: Partial<Actual> = {}): Actual => ({
 function fakeApi(failCreateOn?: number) {
   const calls: string[] = [];
   let creates = 0;
-  const rec = (name: string) => async (...args: unknown[]) => {
-    calls.push(`${name}`);
-    void args;
-  };
+  const rec =
+    (name: string) =>
+    async (...args: unknown[]) => {
+      calls.push(`${name}`);
+      void args;
+    };
   const api = {
     upsertLabel: rec("upsertLabel"),
     updateRuleset: rec("updateRuleset"),
@@ -42,7 +44,8 @@ test("a failing createRuleset stops before any delete and propagates", async () 
   const { api, calls } = fakeApi(2);
   await assert.rejects(
     applyDrift(api, "o/r", want, h, diffSettings(want, h), { prune: true }),
-    (e) => e instanceof ApplyError && e.message === "boom" && e.steps.includes("ruleset main-quality"),
+    (e) =>
+      e instanceof ApplyError && e.message === "boom" && e.steps.includes("ruleset main-quality"),
   );
   assert.ok(!calls.includes("deleteRuleset"));
 });
@@ -62,7 +65,8 @@ test("preflight reasons: no ruleset writes or deletes; labels and private report
   assert.equal(r.refused.length, 2);
   assert.ok(calls.includes("upsertLabel"));
   assert.ok(calls.includes("enablePrivateReporting"));
-  for (const c of ["createRuleset", "updateRuleset", "deleteRuleset"]) assert.ok(!calls.includes(c), c);
+  for (const c of ["createRuleset", "updateRuleset", "deleteRuleset"])
+    assert.ok(!calls.includes(c), c);
 });
 
 test("drift in a shuffled order still deletes last", async () => {

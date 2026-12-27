@@ -1,7 +1,7 @@
 /**
  * Runs the local checks before pushing (`pnpm verify [--fast] [--json]`).
  *
- * Runs typecheck and `node --test` (fast enough that `--fast` runs the full set).
+ * Runs lint, code-size guardrail, typecheck and `node --test` (fast enough that `--fast` runs the full set).
  * `--json` prints only the report on stdout: `{ ok, checks: [{ id, title, status, detail }] }`,
  * the contract the shared contributing skill reads.
  */
@@ -14,9 +14,17 @@ const json = process.argv.includes("--json");
 const say = (s) => (json ? console.error(s) : console.log(s));
 
 const steps = [
+  { id: "lint", title: "Lint", cmd: ["pnpm", "lint"] },
+  { id: "code-size", title: "Code size", cmd: ["pnpm", "check:code-size"] },
   { id: "typecheck", title: "Typecheck", cmd: ["pnpm", "typecheck"] },
   { id: "test", title: "Tests", cmd: ["pnpm", "test"] },
 ];
+
+function failureReason(r) {
+  if (r.error) return r.error.message;
+  if (r.signal) return `signal ${r.signal}`;
+  return `exit ${r.status}`;
+}
 
 const checks = [];
 for (const step of steps) {
@@ -32,11 +40,7 @@ for (const step of steps) {
   const tail = json
     ? `${r.stdout ?? ""}${r.stderr ?? ""}`.trimEnd().split("\n").slice(-20).join("\n")
     : "";
-  const reason = r.error
-    ? r.error.message
-    : r.signal
-      ? `signal ${r.signal}`
-      : `exit ${r.status}`;
+  const reason = failureReason(r);
   checks.push({
     id: step.id,
     title: step.title,

@@ -48,7 +48,8 @@ export function committersToCheck(commits: Committer[], allowlist: string): Comm
 }
 
 export const isSignComment = (comment: IssueComment, phrase: string) =>
-  comment.login !== ACTIONS_BOT && comment.body.trim().toLowerCase() === phrase.trim().toLowerCase();
+  comment.login !== ACTIONS_BOT &&
+  comment.body.trim().toLowerCase() === phrase.trim().toLowerCase();
 
 export type ClaDecision = {
   signed: Committer[];
@@ -137,7 +138,8 @@ export function claComment(d: ClaDecision, opts: { documentUrl: string; phrase: 
 const MAX_DESCRIPTION = 140;
 
 export function claStatus(d: ClaDecision): { state: "success" | "failure"; description: string } {
-  if (d.notSigned.length === 0) return { state: "success", description: "All contributors have signed the CLA" };
+  if (d.notSigned.length === 0)
+    return { state: "success", description: "All contributors have signed the CLA" };
   const names = d.notSigned.map((c) => c.name).join(", ");
   const text = `Not signed yet: ${names}`;
   return {

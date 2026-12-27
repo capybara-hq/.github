@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Author, type IssueState, decideIssueLinked } from "./issue-linked.ts";
+import { type Author, decideIssueLinked, type IssueState } from "./issue-linked.ts";
 
 const repo = "capybara-hq/core";
 const user = (permission: Author["permission"] = "none"): Author => ({

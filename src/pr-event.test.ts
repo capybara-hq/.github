@@ -24,7 +24,19 @@ const rawPR = (n: number, sha = SHA) => ({
 test("parsePRNumber accepts only plain positive integers", () => {
   assert.equal(parsePRNumber("42\n"), 42);
   assert.equal(parsePRNumber(" 7 "), 7);
-  for (const bad of ["", "0", "-1", "07", "1e3", "4.2", "42; rm -rf /", "12345678901", "0x10", null, undefined]) {
+  for (const bad of [
+    "",
+    "0",
+    "-1",
+    "07",
+    "1e3",
+    "4.2",
+    "42; rm -rf /",
+    "12345678901",
+    "0x10",
+    null,
+    undefined,
+  ]) {
     assert.equal(parsePRNumber(bad), null, String(bad));
   }
 });
@@ -59,7 +71,9 @@ test("resolvePREvent returns the number when the PR's head is the run's head", a
 });
 
 test("resolvePREvent skips a PR whose head is not the run's head", async () => {
-  const { gh } = client({ [`GET ${API}/repos/${REPO}/pulls/6`]: { body: rawPR(6, "b".repeat(40)) } });
+  const { gh } = client({
+    [`GET ${API}/repos/${REPO}/pulls/6`]: { body: rawPR(6, "b".repeat(40)) },
+  });
   const result = await resolvePREvent(gh, REPO, run(), "6");
   assert.ok("skip" in result && /head/.test(result.skip));
 });
