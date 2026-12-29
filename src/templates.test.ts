@@ -59,9 +59,9 @@ test("config disables blank issues and links security advisories", () => {
 });
 
 test("community files exist and carry the contact", () => {
-  assert.match(read("CODE_OF_CONDUCT.md"), /284885069@qq\.com/);
+  assert.match(read("CODE_OF_CONDUCT.md"), /grant@capybarahq\.com/);
   assert.doesNotMatch(read("CODE_OF_CONDUCT.md"), /INSERT CONTACT METHOD/);
-  assert.match(read("SECURITY.md"), /284885069@qq\.com/);
+  assert.match(read("SECURITY.md"), /grant@capybarahq\.com/);
   assert.match(read("CONTRIBUTING.md"), /## Supported agents/);
   assert.match(read(".github/pull_request_template.md"), /Closes #/);
 });
