@@ -14,6 +14,7 @@
     "lint": "biome check --error-on-warnings .",
     "format": "biome check --write .",
     "check:code-size": "node scripts/check-code-size.mjs",
+    "check:harness": "node scripts/check-harness-sync.mjs",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "wt:new": "node scripts/worktree.mjs new",
