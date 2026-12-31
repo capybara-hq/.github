@@ -1,7 +1,7 @@
 /**
  * Runs the local checks before pushing (`pnpm verify [--fast] [--json]`).
  *
- * Runs lint, code-size guardrail, typecheck and `node --test` (fast enough that `--fast` runs the full set).
+ * Runs lint, code-size guardrail, harness sync check, typecheck and `node --test` (fast enough that `--fast` runs the full set).
  * `--json` prints only the report on stdout: `{ ok, checks: [{ id, title, status, detail }] }`,
  * the contract the shared contributing skill reads.
  */
@@ -16,6 +16,7 @@ const say = (s) => (json ? console.error(s) : console.log(s));
 const steps = [
   { id: "lint", title: "Lint", cmd: ["pnpm", "lint"] },
   { id: "code-size", title: "Code size", cmd: ["pnpm", "check:code-size"] },
+  { id: "harness", title: "Harness sync", cmd: ["pnpm", "check:harness"] },
   { id: "typecheck", title: "Typecheck", cmd: ["pnpm", "typecheck"] },
   { id: "test", title: "Tests", cmd: ["pnpm", "test"] },
 ];
